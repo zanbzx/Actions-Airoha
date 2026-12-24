@@ -164,6 +164,12 @@ jobs:
         cd Airoha
         make defconfig
 
+        # Ensure the build-system Rust toolchain is enabled for all config choices
+        if ! grep -q '^CONFIG_RUST_TOOLCHAIN_PREBUILT=y' .config; then
+          sed -i '/^CONFIG_DEVEL=/d; /^CONFIG_RUST_TOOLCHAINOPTS=/d; /^CONFIG_RUST_TOOLCHAIN_PREBUILT=/d' .config
+          printf 'CONFIG_DEVEL=y\nCONFIG_RUST_TOOLCHAINOPTS=y\nCONFIG_RUST_TOOLCHAIN_PREBUILT=y\n' >> .config
+        fi
+
         # BusyBox DEVMEM 是 default-only 符号, make defconfig 会重置为 not set
         # 必须在 defconfig 之后直接改 .config, applet 才会编进镜像
         sed -i 's/^# CONFIG_BUSYBOX_DEFAULT_DEVMEM is not set/CONFIG_BUSYBOX_DEFAULT_DEVMEM=y/' .config
